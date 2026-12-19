@@ -90,7 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
     } else if (PAID.indexOf(it.status) >= 0) {
       var amt = it.paidAmount ? Number(it.paidAmount).toLocaleString('ko-KR') + '원' : '';
       steps += stepHtml('done', '교육비 납부완료', [it.paidAt ? BOSU.esc(it.paidAt) + ' 입금 확인' : '', amt].filter(Boolean).join(' · '));
-      if (it.status === '수료') steps += stepHtml('done', '교육 수료', it.certNo ? '이수증 제 ' + BOSU.esc(it.certNo) + ' 호' : '');
+      if (it.status === '수료') steps += stepHtml('done', '교육 수료', it.certNo ? '이수증 제 ' + BOSU.esc(it.certNo) + ' 호' +
+        '<br><a href="certificate.html" class="btn line gocert" data-no="' + BOSU.esc(it.certNo) + '" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;margin-top:8px">이수증 발급</a>' : '');
     } else {
       var payer = it.type === '단체' ? '센터명' : BOSU.esc(name + birth.slice(2));
       steps += stepHtml('wait', '교육비 납부 대기',
@@ -149,7 +150,9 @@ document.addEventListener('DOMContentLoaded', function () {
       (g.email ? '<div class="note">이수증 받을 메일: ' + BOSU.esc(g.email) + '</div>' : '') + '</div>' +
       '<div class="gsum"><span>신청 <b>' + c.all + '명</b></span><span>입금 확인 <b>' + c.paid + '명</b></span>' +
       '<span>변경 <b>' + c.change + '명</b></span><span>취소 <b>' + c.cancel + '명</b></span></div>' +
-      '<ul class="mlist">' + g.members.map(function (m) { return memberRow(m, g.groupNo); }).join('') + '</ul></section>';
+      '<ul class="mlist">' + g.members.map(function (m) { return memberRow(m, g.groupNo); }).join('') + '</ul>' +
+      (g.members.some(function (m) { return m.certNo; }) ? '<a href="certificate.html?m=g" class="btn big gocertg" style="margin-top:14px;display:flex;align-items:center;justify-content:center">단체 이수증 발급</a>' : '') +
+      '</section>';
   }
   // ----- 단체 담당자: 수강생 정보 수정 (교육 전, 수료·취소 전만) -----
   var LASTG = null;
@@ -205,6 +208,11 @@ document.addEventListener('DOMContentLoaded', function () {
         : (r.note ? '<div class="box info" style="margin-bottom:12px">' + BOSU.esc(r.note) + '</div>' : '') +
           '<h2>단체 신청 내역 (' + r.groups.length + '건)</h2>' + r.groups.map(groupCard).join('');
       bindEdit(box);
+      box.querySelectorAll('a.gocertg').forEach(function (a) {
+        a.addEventListener('click', function () {
+          try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'g', orgCode: LASTG.orgCode, managerName: LASTG.managerName })); } catch (e) {}
+        });
+      });
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }).catch(function (err) { fe.textContent = err.message; fe.classList.add('on'); })
       .then(function () { btn.disabled = false; btn.textContent = '단체 조회'; });
@@ -226,6 +234,12 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         box.innerHTML = '<h2>' + BOSU.esc(name) + '님의 신청 내역 (' + r.items.length + '건)</h2>' +
           r.items.map(function (it) { return card(it, name, birth); }).join('');
+        // 이수증 발급 탭으로 조회 정보를 넘김 (주소에 남기지 않도록 탭 저장소 사용)
+        box.querySelectorAll('a.gocert').forEach(function (a) {
+          a.addEventListener('click', function () {
+            try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'p', name: name, birth: birth, certNo: a.getAttribute('data-no') })); } catch (e) {}
+          });
+        });
       }
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }).catch(function (err) {

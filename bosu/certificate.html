@@ -252,6 +252,27 @@ document.addEventListener('DOMContentLoaded', function () {
       fe.textContent = err.message; fe.classList.add('on');
     }).then(function () { btn.disabled = false; btn.textContent = '조회'; });
   });
+
+  // 신청확인 탭의 [이수증 발급]에서 넘어온 경우: 같은 정보로 바로 조회
+  var go = null;
+  try { go = JSON.parse(sessionStorage.getItem('bosuGo') || 'null'); sessionStorage.removeItem('bosuGo'); } catch (e) { go = null; }
+  if (go && go.m === 'p' && go.name && go.birth) {
+    $('name').value = go.name; $('birth').value = go.birth;
+    $('findBtn').click();
+    if (go.certNo) {
+      // 조회 결과가 나오면 해당 이수증을 바로 펼침
+      var tries = 0, t = setInterval(function () {
+        var b = document.querySelector('button.cbtn[data-no="' + go.certNo + '"]');
+        if (b || ++tries > 40) { clearInterval(t); if (b) { b.click(); b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+      }, 300);
+    }
+  } else if (go && go.m === 'g' && go.orgCode && go.managerName) {
+    document.querySelector('.seg button[data-m=g]').click();
+    var op = go.orgCode.split('-');
+    $('gorgA').value = op[0] || ''; $('gorgB').value = op[1] || ''; $('gorgC').value = op[2] || '';
+    $('gname').value = go.managerName;
+    $('gBtn').click();
+  }
 });
 </script>
 <div id="gfoot"></div>
