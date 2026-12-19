@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="돌봄을 나타내는 그림">
+  <!-- 배경 -->
+  <defs><clipPath id="r"><rect width="480" height="360" rx="28"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="480" height="360" fill="#e3f1ed"/>
+    <circle cx="380" cy="70" r="90" fill="#d3e9e2"/>
+    <circle cx="70" cy="310" r="110" fill="#f6eadf"/>
+  </g>
+  <!-- 잎 -->
+  <g fill="#9cc9b9">
+    <path d="M96 96c30-34 74-34 92-4-34 26-70 28-92 4z"/>
+    <path d="M384 268c-26 32-68 34-88 8 30-28 66-32 88-8z"/>
+  </g>
+  <g fill="none" stroke="#5aa58f" stroke-width="3" stroke-linecap="round">
+    <path d="M96 96c34-6 62-6 92-4"/>
+    <path d="M384 268c-30-2-58 0-88 8"/>
+  </g>
+  <!-- 감싸는 두 손 (단순한 곡선) -->
+  <path d="M120 236c20 46 70 72 120 72s100-26 120-72" fill="none" stroke="#0f6b5e" stroke-width="14" stroke-linecap="round"/>
+  <path d="M150 226c16 30 50 48 90 48s74-18 90-48" fill="none" stroke="#0f6b5e" stroke-width="8" stroke-linecap="round" opacity=".45"/>
+  <!-- 하트 -->
+  <path d="M240 236c-46-30-78-56-78-92 0-26 20-46 44-46 16 0 28 8 34 20 6-12 18-20 34-20 24 0 44 20 44 46 0 36-32 62-78 92z" fill="#b4561f"/>
+  <path d="M206 128c-12 4-20 14-20 28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+</svg>
