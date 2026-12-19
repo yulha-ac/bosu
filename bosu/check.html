@@ -131,7 +131,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (m.change) lines.push('<span class="chg">변경: ' + BOSU.esc(m.change) + '</span>');
     if (cls === 'cancel') lines.push(st === '환불완료' ? '취소 및 환불 완료' : '취소됨 · 환불 처리 중');
     if (m.certNo) lines.push('이수증 제 ' + BOSU.esc(m.certNo) + ' 호');
-    var info = [m.birthMask, m.phoneMask, m.licenseMask].filter(Boolean).map(BOSU.esc).join(' · ');
+    // 담당자 화면: 수강생 정보 전체 표시 (주민번호 뒷자리는 표시하지 않음)
+    var info = [m.birth ? '생년월일 ' + m.birth : '', m.phone ? '휴대폰 ' + m.phone : '', m.license ? '자격증 ' + m.license : '']
+      .filter(Boolean).map(BOSU.esc).join(' · ');
     if (info) lines.push(info);
     if (m.editable) lines.push('<button type="button" class="btn line medit" style="height:34px;padding:0 12px;margin-top:4px" data-a="' + BOSU.esc(m.applyNo) + '">정보 수정</button>');
     return '<li data-g="' + BOSU.esc(gno) + '"><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag ' + cls + '">' + BOSU.esc(BOSU.statusLabel(st)) + '</span></div>' +
@@ -156,16 +158,18 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   // ----- 단체 담당자: 수강생 정보 수정 (교육 전, 수료·취소 전만) -----
   var LASTG = null;
+  var MEMBERS = {};   // 신청번호 -> 수강생 (수정 창에 현재 값 채움)
   function bindEdit(box) {
     box.querySelectorAll('button.medit').forEach(function (b) {
       b.addEventListener('click', function () {
         var li = b.closest('li'), nm = li.querySelector('.mtop b').textContent;
-        var body = '<p class="note" style="margin-top:0">바꿀 칸만 입력하세요. 비워 둔 칸은 그대로 둡니다.</p>' +
-          '<div class="field"><label>이름 (현재 ' + BOSU.esc(nm) + ')</label><input type="text" id="e_name" maxlength="30"></div>' +
-          '<div class="field"><label>생년월일 6자리</label><input type="tel" id="e_birth" inputmode="numeric" maxlength="6" placeholder="예: 640512"></div>' +
+        var cur = MEMBERS[b.getAttribute('data-a')] || {};
+        var body = '<p class="note" style="margin-top:0">고칠 칸만 바꾸고 저장하세요. 주민번호 뒷자리는 바꿀 때만 입력합니다.</p>' +
+          '<div class="field"><label>이름</label><input type="text" id="e_name" maxlength="30" value="' + BOSU.esc(nm) + '"></div>' +
+          '<div class="field"><label>생년월일 6자리</label><input type="tel" id="e_birth" inputmode="numeric" maxlength="6" value="' + BOSU.esc(cur.birth || '') + '"></div>' +
           '<div class="field"><label>주민등록번호 뒷자리 7자리</label><input type="password" id="e_rrn" inputmode="numeric" maxlength="7" autocomplete="off"></div>' +
-          '<div class="field"><label>휴대폰</label><input type="tel" id="e_phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></div>' +
-          '<div class="field"><label>요양보호사 자격증번호</label><input type="text" id="e_lic" maxlength="12" placeholder="2015-1001234"></div>' +
+          '<div class="field"><label>휴대폰</label><input type="tel" id="e_phone" inputmode="numeric" maxlength="13" value="' + BOSU.esc(cur.phone || '') + '"></div>' +
+          '<div class="field"><label>요양보호사 자격증번호</label><input type="text" id="e_lic" maxlength="12" value="' + BOSU.esc(cur.license || '') + '"></div>' +
           '<div class="err" id="e_err"></div>';
         var done = BOSU.modal(nm + '님 정보 수정', body, [{ label: '닫기', value: false, line: true }, { label: '저장', value: true }]);
         var f = { name: document.getElementById('e_name'), birth: document.getElementById('e_birth'),
@@ -174,7 +178,8 @@ document.addEventListener('DOMContentLoaded', function () {
         done.then(function (ok) {
           if (!ok) return;
           var ch = {};
-          Object.keys(f).forEach(function (k) { var v = f[k].value.trim(); if (v) ch[k] = v; });
+          var orig = { name: nm, birth: cur.birth || '', phone: cur.phone || '', license: cur.license || '', rrn: '' };
+          Object.keys(f).forEach(function (k) { var v = f[k].value.trim(); if (v && v !== orig[k]) ch[k] = v; });
           if (!Object.keys(ch).length) return;
           if (ch.birth && BOSU.birthError(ch.birth)) return BOSU.modal('알림', '<p>' + BOSU.esc(BOSU.birthError(ch.birth)) + '</p>', [{ label: '확인', value: true }]);
           b.disabled = true; b.textContent = '저장 중...';
@@ -207,6 +212,8 @@ document.addEventListener('DOMContentLoaded', function () {
         ? '<div class="card">조회된 단체 신청 내역이 없습니다.<br><span class="note">기관기호와 담당자 이름을 신청할 때와 똑같이 입력했는지 확인해 주세요.</span></div>'
         : (r.note ? '<div class="box info" style="margin-bottom:12px">' + BOSU.esc(r.note) + '</div>' : '') +
           '<h2>단체 신청 내역 (' + r.groups.length + '건)</h2>' + r.groups.map(groupCard).join('');
+      MEMBERS = {};
+      r.groups.forEach(function (g) { g.members.forEach(function (m) { MEMBERS[m.applyNo] = m; }); });
       bindEdit(box);
       box.querySelectorAll('a.gocertg').forEach(function (a) {
         a.addEventListener('click', function () {
