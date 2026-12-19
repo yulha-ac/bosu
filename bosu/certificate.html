@@ -38,10 +38,6 @@
     <label for="gname">담당자 이름 <span class="hint">필수</span></label>
     <input type="text" id="gname" autocomplete="name">
   </div>
-  <div class="field">
-    <label for="gmail">담당자 메일 <span class="hint">선택 · 등록된 메일이 없을 때만 새로 등록됩니다</span></label>
-    <input type="email" id="gmail" autocomplete="email" placeholder="example@naver.com">
-  </div>
   <div class="err" id="gErr" style="margin-bottom:10px"></div>
   <button class="btn big" type="submit" id="gBtn">조회</button>
 </form>
@@ -77,7 +73,7 @@
     <tr><th>발급 대상</th><td>교육을 모두 이수하여 수료 처리된 분</td></tr>
     <tr><th>발급번호</th><td>차수별로 가나다순 부여 (예: 제 2027-01-001 호)</td></tr>
     <tr><th>받는 방법</th><td>위 조회에서 <b>이수증 보기 · 인쇄</b>를 누르면 A4로 바로 인쇄하거나 PDF로 저장할 수 있습니다. 인쇄할 소속은 직접 바꿀 수 있습니다(교육원 기록은 바뀌지 않음). <span data-site="certHow"></span></td></tr>
-    <tr><th>단체 신청</th><td>담당자 메일을 등록하면 수료 후 이수증 PDF를 메일로 보내 드립니다. 위 [단체 이수증 발급]에서 직접 받을 수도 있습니다.</td></tr>
+    <tr><th>단체 신청</th><td>위 [단체 이수증 발급]에서 기관기호와 담당자 이름으로 조회해 수강생 이수증을 바로 인쇄하거나 PDF로 저장할 수 있습니다. 신청할 때 담당자 메일을 적은 경우 이수증 PDF를 메일로도 받을 수 있습니다.</td></tr>
     <tr><th>공단 보고</th><td>수료 후 교육원이 국민건강보험공단에 이수 내역을 보고합니다.</td></tr>
   </table>
 </section>
@@ -142,7 +138,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }).join('');
     var act;
     if (!issued.length) act = '<p class="note">아직 발급된 이수증이 없습니다. 교육 후 수료 처리와 발급번호 부여가 끝나면 받을 수 있습니다.</p>';
-    else if (!g.email) act = '<p class="note">등록된 메일이 없습니다. 위 담당자 메일 칸에 주소를 넣고 다시 조회하면 등록됩니다.</p>';
+    else if (!g.email) act = '';
     else act = '<button type="button" class="btn big send" data-g="' + BOSU.esc(g.groupNo) + '">이수증 PDF ' + issued.length + '장 메일로 받기</button>' +
       '<p class="note">' + BOSU.esc(g.email) + ' (등록된 메일)로 보냅니다. 메일 변경은 교육원으로 전화해 주세요.</p>';
     if (issued.length) act = '<button type="button" class="btn big gprint" data-g="' + BOSU.esc(g.groupNo) + '">이수증 ' + issued.length + '장 바로 인쇄 / PDF 저장</button><div class="cbox"></div>' +
@@ -168,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
   $('gf').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var fe = $('gErr'); fe.classList.remove('on');
-    var name = $('gname').value.trim(), mail = $('gmail').value.trim();
+    var name = $('gname').value.trim(), mail = '';   // 조회 화면에서는 메일을 받지 않음 (신청할 때만 등록)
     var msg = GORG.error() || (!name ? '담당자 이름을 입력해 주세요.' : '') ||
       (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? '메일 주소를 확인해 주세요.' : '');
     if (msg) { fe.textContent = msg; fe.classList.add('on'); return; }
