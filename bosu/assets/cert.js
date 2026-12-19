@@ -218,7 +218,7 @@
   }
 
   // PDF 만들기용 도구(교육원 홈페이지에 함께 올려 둔 파일)를 필요할 때만 불러옴
-  var VENDOR = BASE + 'vendor/';
+  var VENDOR = window.CERT_VENDOR || (BASE + 'vendor/');   // 관리자 화면처럼 다른 곳에서 쓸 때는 CERT_VENDOR 로 주소 지정
   var loading = {};
   function loadScript(src) {
     if (!loading[src]) loading[src] = new Promise(function (ok, fail) {
@@ -231,6 +231,11 @@
 
   // 이수증들을 A4 PDF 한 파일로 만들어 저장 (안드로이드: 다운로드, 아이폰: 공유 화면)
   function savePdf(certs, img) {
+    return makePdf(certs, img).then(function (r) { return deliver(r.blob, r.name); });
+  }
+
+  // 이수증들을 A4 PDF 한 파일로 만듦 -> { blob, name } (관리자 화면의 메일 첨부에도 씀)
+  function makePdf(certs, img) {
     return Promise.all([loadScript(VENDOR + 'html2canvas.min.js'), loadScript(VENDOR + 'jspdf.umd.min.js')]).then(function () {
       // 화면 밖에 실제 크기(A4) 이수증을 그려 두고 그림으로 찍음
       var area = document.createElement('div');
@@ -246,9 +251,9 @@
         var i = 0;
         function next() {
           if (i >= pages.length) return Promise.resolve();
-          return window.html2canvas(pages[i], { scale: 2.5, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (cv) {
+          return window.html2canvas(pages[i], { scale: 2.2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (cv) {
             if (i > 0) pdf.addPage('a4', 'portrait');
-            pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297);
             i++;
             return next();
           });
@@ -257,7 +262,7 @@
           var first = certs[0] || {};
           var name = '이수증_' + (certs.length > 1 ? certs.length + '장_' : '') + (first.certNo || '') + '_' + (first.name || '') + '.pdf';
           name = name.replace(/[\\/:*?"<>|\s]+/g, '_');
-          return deliver(pdf.output('blob'), name);
+          return { blob: pdf.output('blob'), name: name };
         });
       }).then(function (r) { document.body.removeChild(area); return r; }, function (e) { document.body.removeChild(area); throw e; });
     });
@@ -291,5 +296,5 @@
     st.textContent = CSS + UI_CSS;
     document.head.appendChild(st);
   }
-  window.CERT = { html: html, css: CSS, birthText: birthText, panel: panel, print: print, savePdf: savePdf };
+  window.CERT = { html: html, css: CSS, birthText: birthText, panel: panel, print: print, savePdf: savePdf, makePdf: makePdf };
 })();
