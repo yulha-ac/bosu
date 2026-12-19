@@ -7,8 +7,10 @@ window.SITE = {
   // 비워 두면 아래 FALLBACK 일정으로 '미리보기' 모드로 동작합니다(신청은 저장되지 않음).
   API_URL: 'https://script.google.com/macros/s/AKfycbyMqQzSzOHTpKBMQL7MfkZJDZtEzo3N0WYntP3TcFKFjjd2whjIfVVPpWQeUfvsSYmV9w/exec',
 
-  name: '요양보호사교육원',
+  name: '율하요양보호사교육원',
   city: '대구시',
+  ceo: '(대표자명)',
+  bizNo: '(사업자등록번호)',
   address: '(상세 주소 입력)',
   phone: '(전화번호 입력)',
   hours: '평일 09:00~18:00',

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공지사항 | 율하요양보호사교육원</title>
+<meta name="description" content="대구 율하요양보호사교육원 - 요양보호사 자격과정, 요양보호사 보수교육">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612190955">
+</head>
+<body class="site">
+<div id="gnb"></div>
+<header class="phead"><div class="box"><div class="crumb">공지사항</div><h1>공지사항</h1></div></header>
+<main class="box">
+  <section>
+    <ul class="nlist" id="list"></ul>
+    <p class="muted" style="font-size:.9rem;margin-top:12px">공지는 assets/notices.js 파일에서 추가·수정합니다.</p>
+  </section>
+</main>
+<script src="assets/notices.js?v=2612190955"></script>
+<script>
+// 공지 목록 (제목을 누르면 내용이 펼쳐짐)
+(function () {
+  var box = document.getElementById('list');
+  var list = window.NOTICES || [];
+  box.innerHTML = list.map(function (n, i) {
+    return '<li id="n' + i + '"><details' + (location.hash === '#n' + i ? ' open' : '') + '><summary><b>' +
+      (n.tag ? '<span class="tag">' + n.tag + '</span>' : '') + n.title + '</b><span class="d">' + n.date + '</span></summary>' +
+      '<div class="body">' + n.body + '</div></details></li>';
+  }).join('') || '<li style="padding:15px 18px" class="muted">공지가 없습니다.</li>';
+})();
+</script>
+<div id="gfoot"></div>
+<script src="bosu/assets/config.js?v=2612190955"></script>
+<script src="assets/site.js?v=2612190955" data-base=""></script>
+</body>
+</html>

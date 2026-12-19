@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오시는 길 | 율하요양보호사교육원</title>
+<meta name="description" content="대구 율하요양보호사교육원 - 요양보호사 자격과정, 요양보호사 보수교육">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612190955">
+</head>
+<body class="site">
+<div id="gnb"></div>
+<header class="phead"><div class="box"><div class="crumb">오시는 길</div><h1>오시는 길</h1></div></header>
+<main class="box">
+  <section>
+    <div class="ph" style="min-height:300px">지도 자리<br>(카카오맵 또는 네이버 지도 퍼가기 코드를 넣으면 지도가 나옵니다)</div>
+    <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn2 l" id="kmap" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵에서 보기</a>
+      <a class="btn2 l" id="nmap" href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </p>
+  </section>
+  <section>
+    <table class="tbl">
+      <tr><th>주소</th><td><span data-site="address"></span></td></tr>
+      <tr><th>버스</th><td><span class="todo">000번, 000번 ○○정류장 하차 후 도보 0분</span></td></tr>
+      <tr><th>지하철</th><td><span class="todo">대구 지하철 1호선 율하역 0번 출구 도보 0분</span></td></tr>
+      <tr><th>주차</th><td><span class="todo">건물 주차장 이용 가능 (0시간 무료)</span></td></tr>
+      <tr><th>전화</th><td><a href="#" data-tel><span data-site="phone"></span></a></td></tr>
+    </table>
+  </section>
+</main>
+<script>
+// 주소로 지도 검색 링크 만들기
+(function () {
+  var a = (window.SITE || {}).address || '';
+  if (a && a.indexOf('(') !== 0) {
+    document.getElementById('kmap').href = 'https://map.kakao.com/?q=' + encodeURIComponent(a);
+    document.getElementById('nmap').href = 'https://map.naver.com/p/search/' + encodeURIComponent(a);
+  }
+})();
+</script>
+<div id="gfoot"></div>
+<script src="bosu/assets/config.js?v=2612190955"></script>
+<script src="assets/site.js?v=2612190955" data-base=""></script>
+</body>
+</html>
