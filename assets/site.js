@@ -15,6 +15,7 @@
     ['요양보호사 자격과정', 'course.html'],
     ['보수교육', 'bosu/index.html', true],
     ['공지사항', 'notice.html'],
+    ['구인공고', 'jobs.html'],
     ['오시는 길', 'location.html'],
     ['상담 문의', 'contact.html']
   ];

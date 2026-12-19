@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>구인공고 | 율하요양보호사교육원</title>
+<meta name="description" content="대구 율하요양보호사교육원 - 요양보호사 자격과정, 요양보호사 보수교육">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612191033">
+</head>
+<body class="site">
+<div id="gnb"></div>
+<header class="phead"><div class="box"><div class="crumb">구인공고</div><h1>구인공고</h1><p>요양보호사를 찾는 장기요양기관의 구인 소식입니다.</p></div></header>
+<main class="box">
+  <section>
+    <ul class="nlist" id="list"></ul>
+    <p class="muted" style="margin-top:12px">구인공고 등록이나 일자리 문의는 교육원으로 전화해 주세요. <a href="#" data-tel><span data-site="phone"></span></a></p>
+  </section>
+</main>
+<script src="assets/jobs.js?v=2612191225"></script>
+<script>
+// 구인공고 목록 (제목을 누르면 내용이 펼쳐짐)
+(function () {
+  var box = document.getElementById('list');
+  var list = window.JOBS || [];
+  box.innerHTML = list.map(function (n, i) {
+    return '<li id="n' + i + '"><details' + (location.hash === '#n' + i ? ' open' : '') + '><summary><b>' +
+      (n.tag ? '<span class="tag">' + n.tag + '</span>' : '') + n.title + '</b><span class="d">' + n.date + '</span></summary>' +
+      '<div class="body">' + n.body + '</div></details></li>';
+  }).join('') || '<li style="padding:15px 18px" class="muted">현재 등록된 구인공고가 없습니다.</li>';
+})();
+</script>
+<div id="gfoot"></div>
+<script src="bosu/assets/config.js?v=2612191222"></script>
+<script src="assets/site.js?v=2612191225" data-base=""></script>
+</body>
+</html>
