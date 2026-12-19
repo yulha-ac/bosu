@@ -6,6 +6,11 @@
  *  사용: CERT.html({ certNo, name, birth, affil, license, date }, { bg, seal, org })
  */
 (function () {
+  // 이 파일이 있는 폴더 주소 (테두리 그림, PDF 도구 위치)
+  var BASE = (function () {
+    var cs = document.currentScript;
+    return cs && cs.src ? cs.src.replace(/[^\/]*(\?.*)?$/, '') : 'assets/';
+  })();
   var CSS =
     '.cpage{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000;' +
     'font-family:"Noto Serif KR","Noto Serif CJK KR","Batang",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
@@ -124,6 +129,7 @@
     img = { bg: BG, seal: img.seal, org: img.org };
     var cur = 0;
     var one = certs.length === 1;
+    var mobile = isMobile();
     box.innerHTML = '<div class="cpanel">' +
       (one
         ? '<label style="font-weight:700;display:block;margin-bottom:6px">이수증에 인쇄할 소속</label>' +
@@ -136,9 +142,13 @@
               '<td><input data-i="' + i + '" value="' + esc(c.affil) + '" data-org="' + esc(c.affil) + '" maxlength="60"></td></tr>';
           }).join('') + '</table>') +
       '<div class="pv"></div>' +
-      '<div class="cbtns"><button type="button" class="btn big pr">' + (one ? '이수증 인쇄 / PDF 저장' : '이수증 ' + certs.length + '장 인쇄 / PDF 저장') + '</button></div>' +
-      '<p class="tip">A4 용지 크기로 출력됩니다. 인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 고르면 PDF 파일로 저장됩니다. ' +
-      '여백은 <b>없음</b>, 배율은 <b>100%(실제 크기)</b>로 두세요. 소속을 바꿔도 교육원 이수 기록은 바뀌지 않습니다.</p></div>';
+      '<div class="cbtns"><button type="button" class="btn big pr">' +
+        (mobile ? (one ? '이수증 PDF 저장' : '이수증 ' + certs.length + '장 PDF 저장')
+                : (one ? '이수증 인쇄 / PDF 저장' : '이수증 ' + certs.length + '장 인쇄 / PDF 저장')) + '</button></div>' +
+      (mobile
+        ? '<p class="tip">A4 크기 PDF 파일로 휴대폰에 저장됩니다. 아이폰은 공유 화면에서 <b>파일에 저장</b>을 고르세요. 소속을 바꿔도 교육원 이수 기록은 바뀌지 않습니다.</p></div>'
+        : '<p class="tip">A4 용지 크기로 출력됩니다. 인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 고르면 PDF 파일로 저장됩니다. ' +
+          '여백은 <b>없음</b>, 배율은 <b>100%(실제 크기)</b>로 두세요. 소속을 바꿔도 교육원 이수 기록은 바뀌지 않습니다.</p></div>');
 
     var pv = box.querySelector('.pv');
     function draw() {
@@ -170,7 +180,16 @@
       });
       draw();
     });
-    box.querySelector('.pr').addEventListener('click', function () { print(certs, img); });
+    var pr = box.querySelector('.pr');
+    pr.addEventListener('click', function () {
+      if (!mobile) { print(certs, img); return; }
+      // 휴대폰: PDF 파일을 만들어 바로 저장
+      var label = pr.textContent;
+      pr.disabled = true; pr.textContent = 'PDF 만드는 중...';
+      savePdf(certs, img).catch(function (e) {
+        alert('PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.\n(' + (e && e.message ? e.message : e) + ')');
+      }).then(function () { pr.disabled = false; pr.textContent = label; });
+    });
     window.addEventListener('resize', draw);
     draw();
   }
@@ -188,11 +207,82 @@
     Promise.all(wait.concat([fonts])).then(function () { setTimeout(function () { window.print(); }, 200); });
   }
 
+  // 휴대폰·태블릿 판별 (아이패드는 맥처럼 보여서 터치 여부로 함께 봄)
+  function isMobile() {
+    var ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  }
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  }
+
+  // PDF 만들기용 도구(교육원 홈페이지에 함께 올려 둔 파일)를 필요할 때만 불러옴
+  var VENDOR = BASE + 'vendor/';
+  var loading = {};
+  function loadScript(src) {
+    if (!loading[src]) loading[src] = new Promise(function (ok, fail) {
+      var el = document.createElement('script');
+      el.src = src; el.onload = ok; el.onerror = function () { fail(new Error('PDF 도구를 불러오지 못했습니다')); };
+      document.head.appendChild(el);
+    });
+    return loading[src];
+  }
+
+  // 이수증들을 A4 PDF 한 파일로 만들어 저장 (안드로이드: 다운로드, 아이폰: 공유 화면)
+  function savePdf(certs, img) {
+    return Promise.all([loadScript(VENDOR + 'html2canvas.min.js'), loadScript(VENDOR + 'jspdf.umd.min.js')]).then(function () {
+      // 화면 밖에 실제 크기(A4) 이수증을 그려 두고 그림으로 찍음
+      var area = document.createElement('div');
+      area.style.cssText = 'position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1';
+      area.innerHTML = certs.map(function (c) { return html(c, img); }).join('');
+      document.body.appendChild(area);
+      var imgs = [].slice.call(area.querySelectorAll('img'));
+      var wait = imgs.map(function (im) { return im.complete ? Promise.resolve() : new Promise(function (ok) { im.onload = im.onerror = ok; }); });
+      var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      return Promise.all(wait.concat([fonts])).then(function () {
+        var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        var pages = [].slice.call(area.querySelectorAll('.cpage'));
+        var i = 0;
+        function next() {
+          if (i >= pages.length) return Promise.resolve();
+          return window.html2canvas(pages[i], { scale: 2.5, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (cv) {
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+            i++;
+            return next();
+          });
+        }
+        return next().then(function () {
+          var first = certs[0] || {};
+          var name = '이수증_' + (certs.length > 1 ? certs.length + '장_' : '') + (first.certNo || '') + '_' + (first.name || '') + '.pdf';
+          name = name.replace(/[\\/:*?"<>|\s]+/g, '_');
+          return deliver(pdf.output('blob'), name);
+        });
+      }).then(function (r) { document.body.removeChild(area); return r; }, function (e) { document.body.removeChild(area); throw e; });
+    });
+  }
+
+  // 만든 PDF를 휴대폰에 저장
+  function deliver(blob, name) {
+    var file = null;
+    try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = null; }
+    // 아이폰: 바로 다운로드가 안 되므로 공유 화면(파일에 저장)으로
+    if (isIOS() && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: name }).catch(function () {});
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    // 다운로드를 지원하지 않는 브라우저는 새 창으로 PDF를 엶
+    if (isIOS()) setTimeout(function () { window.open(url, '_blank'); }, 300);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    return Promise.resolve();
+  }
+
   // 배경(테두리) 그림: 이 파일과 같은 폴더의 cert-bg.jpg
-  var BG = (function () {
-    var cs = document.currentScript;
-    return cs ? cs.src.replace(/cert\.js(\?.*)?$/, 'cert-bg.jpg') : 'assets/cert-bg.jpg';
-  })();
+  var BG = BASE + 'cert-bg.jpg';
 
   // 스타일은 한 번만 넣음
   if (typeof document !== 'undefined' && !document.getElementById('cert-css')) {
@@ -201,5 +291,5 @@
     st.textContent = CSS + UI_CSS;
     document.head.appendChild(st);
   }
-  window.CERT = { html: html, css: CSS, birthText: birthText, panel: panel, print: print };
+  window.CERT = { html: html, css: CSS, birthText: birthText, panel: panel, print: print, savePdf: savePdf };
 })();
