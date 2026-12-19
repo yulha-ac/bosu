@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 신청 1건 -> 이수 결과 카드
   function card(it) {
-    var head = '<div class="r-head"><div><b>' + BOSU.esc(it.courseName) + '</b> ' + BOSU.krDate(it.date) + '</div></div>';
+    var head = '<div class="r-head"><div>' + BOSU.courseTitle(it.courseName, it.date) + '</div></div>';
     var body;
     if (it.status === '수료') {
       body = '<ul class="steps">' +
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (issued.length) act = '<button type="button" class="btn big gprint" data-g="' + BOSU.esc(g.groupNo) + '">이수증 ' + issued.length + '장 바로 인쇄 / PDF 저장</button><div class="cbox"></div>' +
       '<div style="margin-top:12px">' + act + '</div>';
     return '<section class="card result">' +
-      '<div class="r-head"><div><b>' + BOSU.esc(g.courseName) + '</b> ' + BOSU.krDate(g.date) + '</div>' +
+      '<div class="r-head"><div>' + BOSU.courseTitle(g.courseName, g.date) + '</div>' +
       '<div class="note">' + BOSU.esc(g.center) + ' · 단체번호 ' + BOSU.esc(g.groupNo) + '</div></div>' +
       '<div class="gsum"><span>신청 <b>' + g.members.length + '명</b></span><span>수료 <b>' + done.length + '명</b></span><span>이수증 발급 <b>' + issued.length + '명</b></span></div>' +
       '<ul class="mlist">' + rows + '</ul><div style="margin-top:14px">' + act + '</div></section>';
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<div class="note">단체 신청 명단에 없지만 기관기호나 센터명이 같은 이수자입니다. 센터명이 같으면 다른 기관도 포함될 수 있으니 확인해 주세요.</div></div>' +
       '<ul class="mlist">' + list.map(function (m) {
         return '<li><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag done">' + BOSU.esc(m.source) + '</span></div>' +
-          '<span class="sub">' + BOSU.esc(m.courseName) + ' · ' + BOSU.krDate(m.date) + ' · 제 ' + BOSU.esc(m.certNo) + ' 호</span></li>';
+          '<span class="sub">' + BOSU.esc(BOSU.courseText(m.courseName, m.date)) + ' · 제 ' + BOSU.esc(m.certNo) + ' 호</span></li>';
       }).join('') + '</ul>' +
       '<div style="margin-top:14px"><button type="button" class="btn big xprint">이 명단 이수증 인쇄 / PDF 저장</button><div class="cbox"></div></div></section>';
   }
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div id="gfoot"></div>
 <script src="assets/config.js?v=2612191012"></script>
 <script src="../assets/site.js?v=2612191012" data-base="../"></script>
-<script src="assets/common.js?v=2612191110"></script>
+<script src="assets/common.js?v=2612191142"></script>
 <script src="assets/cert.js?v=2612191138"></script>
 </body>
 </html>

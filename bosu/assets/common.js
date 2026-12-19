@@ -11,6 +11,17 @@
     return p[1] + '월 ' + p[2] + '일(' + DAYS[d.getDay()] + ')';
   }
 
+  // 차수 제목: 운영자용 기수(B19기 등)는 숨기고 '2026년 5월 16일(토)'로 표시
+  function isBno(name) { return /^B\d+기/.test(String(name || '').trim()); }
+  function fullDate(s) { return s ? s.slice(0, 4) + '년 ' + krDate(s) : ''; }
+  function courseTitle(name, date) {
+    if (!name || isBno(name)) return '<b>' + esc(fullDate(date)) + '</b>';
+    return '<b>' + esc(name) + '</b> ' + esc(krDate(date));
+  }
+  function courseText(name, date) {
+    return !name || isBno(name) ? fullDate(date) : name + ' · ' + krDate(date);
+  }
+
   // 오늘 날짜 문자열 (한국 시간)
   function today() {
     var d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -260,6 +271,6 @@
       '취소': '수강취소 (환불 처리 중)', '환불완료': '수강취소 및 환불완료' }[st] || st;
   }
 
-  window.BOSU = { licenseCheck: licenseCheck, licenseSplit: licenseSplit, bindLicense: bindLicense, modal: modal, birthError: birthError, rrnError: rrnError, rrnChecksumOk: rrnChecksumOk, krDate: krDate, loadCourses: loadCourses, submit: submit, fillSite: fillSite, esc: esc, param: param, orgHtml: orgHtml, bindOrg: bindOrg, statusLabel: statusLabel };
+  window.BOSU = { licenseCheck: licenseCheck, licenseSplit: licenseSplit, bindLicense: bindLicense, modal: modal, birthError: birthError, rrnError: rrnError, rrnChecksumOk: rrnChecksumOk, krDate: krDate, courseTitle: courseTitle, courseText: courseText, loadCourses: loadCourses, submit: submit, fillSite: fillSite, esc: esc, param: param, orgHtml: orgHtml, bindOrg: bindOrg, statusLabel: statusLabel };
   document.addEventListener('DOMContentLoaded', fillSite);
 })();

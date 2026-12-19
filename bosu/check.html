@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function card(it, name, birth) {
     var steps = '';
     var cancelled = it.status === '취소' || it.status === '환불완료';
-    steps += stepHtml('done', '신청완료', BOSU.esc(it.appliedAt) + ' 접수');
+    steps += stepHtml('done', '신청완료', it.appliedAt ? BOSU.esc(it.appliedAt) + ' 접수' : '');
     if (cancelled) {
       steps += stepHtml('cancel', it.status === '환불완료' ? '수강취소 및 환불완료' : '수강취소 (환불 처리 중)', '');
     } else if (PAID.indexOf(it.status) >= 0) {
@@ -98,9 +98,9 @@ document.addEventListener('DOMContentLoaded', function () {
         '교육비 ' + BOSU.esc(S.fee) + '원 · 입금자명 ' + payer);
     }
     return '<section class="card result' + (cancelled ? ' is-cancel' : '') + '">' +
-      '<div class="r-head"><div><b>' + BOSU.esc(it.courseName) + '</b> ' + BOSU.krDate(it.date) + '</div>' +
+      '<div class="r-head"><div>' + BOSU.courseTitle(it.courseName, it.date) + '</div>' +
       '<div class="note">' + [BOSU.esc(it.time), BOSU.esc(it.place)].filter(Boolean).join(' · ') + '</div>' +
-      '<div class="note">신청번호 ' + BOSU.esc(it.applyNo) + ' · ' + BOSU.esc(it.type) + ' 신청</div></div>' +
+      (it.applyNo ? '<div class="note">신청번호 ' + BOSU.esc(it.applyNo) + ' · ' + BOSU.esc(it.type) + ' 신청</div>' : '') + '</div>' +
       '<ul class="steps">' + steps + '</ul>' +
       (it.change ? '<p class="note chg" style="color:#8f4317">변경 내역: ' + BOSU.esc(it.change) + '</p>' : '') + '</section>';
   }
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (m.change) c.change++;
     });
     return '<section class="card result">' +
-      '<div class="r-head"><div><b>' + BOSU.esc(g.courseName) + '</b> ' + BOSU.krDate(g.date) + '</div>' +
+      '<div class="r-head"><div>' + BOSU.courseTitle(g.courseName, g.date) + '</div>' +
       '<div class="note">' + BOSU.esc(g.center) + ' · 단체번호 ' + BOSU.esc(g.groupNo) + ' · ' + BOSU.esc(g.appliedAt) + ' 접수</div>' +
       (g.email ? '<div class="note">이수증 받을 메일: ' + BOSU.esc(g.email) + '</div>' : '') + '</div>' +
       '<div class="gsum"><span>신청 <b>' + c.all + '명</b></span><span>입금 확인 <b>' + c.paid + '명</b></span>' +
@@ -237,6 +237,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <div id="gfoot"></div>
 <script src="assets/config.js?v=2612191012"></script>
 <script src="../assets/site.js?v=2612191012" data-base="../"></script>
-<script src="assets/common.js?v=2612191110"></script>
+<script src="assets/common.js?v=2612191142"></script>
 </body>
 </html>
