@@ -24,7 +24,8 @@
 
 <main class="wrap">
   <section>
-    <h2>차수별 신청 현황</h2>
+    <h2>차수별 신청 현황 <span style="font-size:.8em;color:var(--accent,#0f6b5e)">(대면 8시간)</span></h2>
+    <div class="box warn" style="margin-bottom:12px"><b>대면 4시간 과정은 이 신청탭에서 신청할 수 없습니다.</b><br>온라인 교육 이수증을 먼저 확인해야 하니 교육원으로 전화해 주세요. <a data-tel href="#"><span data-site="phone"></span></a></div>
     <div class="course-list" id="courses"><div class="card">신청 현황을 불러오는 중입니다...</div></div>
     <p class="note">원하는 차수의 '개인 신청'을 누르면 해당 차수로 신청서가 열립니다.</p>
   </section>
@@ -51,6 +52,11 @@
 <script src="assets/common.js?v=2612191142"></script>
 <script>
 // 차수별 현황 그리기
+// 대면 4시간 안내의 전화번호 연결
+document.querySelectorAll('a[data-tel]').forEach(function (a) {
+  var t = String((window.SITE || {}).phone || '').replace(/[^\d]/g, '');
+  if (t) a.href = 'tel:' + t;
+});
 BOSU.loadCourses().then(function (res) {
   var box = document.getElementById('courses');
   var list = res.courses.filter(function (c) { return c.status !== '교육종료'; });
