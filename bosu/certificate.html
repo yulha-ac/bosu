@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
         BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, extra: true }).then(function (x) {
           if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
           CERT.panel(xb.nextElementSibling, x.certs, { seal: x.seal, org: x.org });
-          xb.hidden = true;
+          xb.style.display = 'none';
         }).catch(function (e) {
           BOSU.modal('알림', '<p>' + BOSU.esc(e.message) + '</p>', [{ label: '확인', value: true }]);
           xb.disabled = false; xb.textContent = '이 명단 이수증 인쇄 / PDF 저장';
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
           BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, groupNo: gb.getAttribute('data-g') }).then(function (x) {
             if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
             CERT.panel(gb.nextElementSibling, x.certs, { seal: x.seal, org: x.org });
-            gb.hidden = true;
+            gb.style.display = 'none';
           }).catch(function (e) {
             BOSU.modal('알림', '<p>' + BOSU.esc(e.message) + '</p>', [{ label: '확인', value: true }]);
             gb.disabled = false; gb.textContent = '이수증 바로 인쇄 / PDF 저장';
@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
           BOSU.submit({ action: 'certPrint', name: name, birth: birth, certNo: cb.getAttribute('data-no') }).then(function (x) {
             if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
             CERT.panel(holder, [x.cert], { seal: x.seal, org: x.org });
-            cb.hidden = true;
+            cb.style.display = 'none';
           }).catch(function (e) {
             BOSU.modal('알림', '<p>' + BOSU.esc(e.message) + '</p>', [{ label: '확인', value: true }]);
             cb.disabled = false; cb.textContent = '이수증 보기 · 인쇄';
