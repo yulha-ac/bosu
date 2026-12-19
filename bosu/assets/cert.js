@@ -10,6 +10,7 @@
     '.cpage{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000;' +
     'font-family:"Noto Serif KR","Noto Serif CJK KR","Batang",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.cpage *{box-sizing:border-box}' +
+    '.cpage .t span{display:inline;color:inherit;font-size:inherit;font-weight:inherit;margin:0;padding:0}' +
     '.cpage .bg{position:absolute;left:0;top:0;width:210mm;height:297mm}' +
     '.cpage .t{position:absolute;white-space:nowrap;line-height:1}' +
     '.cpage .no{left:32.6mm;top:36.4mm;font-size:15pt}' +
