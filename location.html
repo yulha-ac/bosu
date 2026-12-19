@@ -22,7 +22,7 @@
       <div><img class="photo wide" src="assets/img/building.jpg" alt="율하요양보호사교육원 건물 간판"><p class="muted" style="margin:8px 0 0;font-size:.9rem">건물 위쪽의 '율하요양보호사교육원' 간판을 찾아 주세요. 층수: <span class="todo">0층</span></p></div>
     </div>
     <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-      <a class="btn2 l" id="kmap" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵에서 보기</a>
+      <a class="btn2 l" id="kmap" href="https://map.kakao.com/place/8546163" target="_blank" rel="noopener">카카오맵에서 보기</a>
       <a class="btn2 p" id="nmap" href="https://map.naver.com/p/entry/place/13343688" target="_blank" rel="noopener">네이버 지도에서 보기 · 길찾기</a>
     </p>
   </section>
@@ -36,15 +36,6 @@
     </table>
   </section>
 </main>
-<script>
-// 주소로 지도 검색 링크 만들기
-(function () {
-  var a = (window.SITE || {}).address || '';
-  if (a && a.indexOf('(') !== 0) {
-    document.getElementById('kmap').href = 'https://map.kakao.com/?q=' + encodeURIComponent(a);
-  }
-})();
-</script>
 <div id="gfoot"></div>
 <script src="bosu/assets/config.js?v=2612191150"></script>
 <script src="assets/site.js?v=2612191012" data-base=""></script>
