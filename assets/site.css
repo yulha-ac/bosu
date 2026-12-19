@@ -95,8 +95,9 @@ body.site a { color: var(--y-pri); }
 a.card2 { display: block; text-decoration: none; color: var(--y-ink); transition: border-color .15s, transform .15s; }
 a.card2:hover { border-color: var(--y-pri); transform: translateY(-2px); }
 .card2 .ic { width: 44px; height: 44px; border-radius: 11px; background: var(--y-pri-soft); color: var(--y-pri); display: grid; place-items: center; font-weight: 900; margin-bottom: 12px; }
-.card2 p { margin: 0; color: var(--y-muted); font-size: .95rem; }
-.card2 .go { display: inline-block; margin-top: 10px; color: var(--y-pri); font-weight: 700; font-size: .95rem; }
+.card2 h3 { font-size: 1.32rem; font-weight: 700; color: var(--y-pri-dark); margin: 0 0 8px; letter-spacing: -.01em; }
+.card2 p { margin: 0; color: #3b4744; font-size: 1.02rem; }
+.card2 .go { display: inline-block; margin-top: 12px; color: var(--y-pri); font-weight: 700; font-size: 1rem; }
 .card2.hot { border: 2px solid var(--y-pri); }
 
 /* 표 */
