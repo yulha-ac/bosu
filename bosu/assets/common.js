@@ -100,6 +100,29 @@
 
   // 생년월일(YYMMDD) 검사: 실제 달력에 있는 날짜인지, 나이가 맞는지 확인
   // 문제가 없으면 '' , 문제가 있으면 안내 문구를 돌려줌
+  // 주민등록번호 뒷자리 7자리 검사 (첫 자리 1~8, 생년월일 세기와 맞는지)
+  function rrnError(birth, back) {
+    var r = String(back || '').replace(/\D/g, '');
+    if (r.length !== 7) return '주민등록번호 뒷자리는 숫자 7자리로 입력해 주세요.';
+    var g = +r.charAt(0);
+    if (g < 1 || g > 8) return '주민등록번호 뒷자리 첫 숫자를 다시 확인해 주세요.';
+    var yy = +String(birth || '').replace(/\D/g, '').slice(0, 2);
+    var curY = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
+    if ([3, 4, 7, 8].indexOf(g) >= 0 && 2000 + yy > curY - 15) return '주민등록번호 뒷자리 첫 숫자가 생년월일과 맞지 않습니다.';
+    return '';
+  }
+
+  // 주민등록번호 검증번호(마지막 자리) 확인. 2020년 10월 이후 새로 받거나 바꾼 번호는 규칙이 없어 맞지 않을 수 있음
+  function rrnChecksumOk(birth, back) {
+    var d = (String(birth || '') + String(back || '')).replace(/\D/g, '');
+    if (d.length !== 13) return false;
+    var w = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5], sum = 0;
+    for (var i = 0; i < 12; i++) sum += (+d.charAt(i)) * w[i];
+    var g = +d.charAt(6);
+    var chk = g >= 5 ? (13 - sum % 11) % 10 : (11 - sum % 11) % 10; // 5~8: 외국인 등록번호
+    return chk === +d.charAt(12);
+  }
+
   function birthError(v) {
     var b = String(v || '').replace(/\D/g, '');
     if (b.length !== 6) return '생년월일은 숫자 6자리(YYMMDD)로 입력해 주세요. 예: 640512';
@@ -237,6 +260,6 @@
       '취소': '수강취소 (환불 처리 중)', '환불완료': '수강취소 및 환불완료' }[st] || st;
   }
 
-  window.BOSU = { licenseCheck: licenseCheck, licenseSplit: licenseSplit, bindLicense: bindLicense, modal: modal, birthError: birthError, krDate: krDate, loadCourses: loadCourses, submit: submit, fillSite: fillSite, esc: esc, param: param, orgHtml: orgHtml, bindOrg: bindOrg, statusLabel: statusLabel };
+  window.BOSU = { licenseCheck: licenseCheck, licenseSplit: licenseSplit, bindLicense: bindLicense, modal: modal, birthError: birthError, rrnError: rrnError, rrnChecksumOk: rrnChecksumOk, krDate: krDate, loadCourses: loadCourses, submit: submit, fillSite: fillSite, esc: esc, param: param, orgHtml: orgHtml, bindOrg: bindOrg, statusLabel: statusLabel };
   document.addEventListener('DOMContentLoaded', fillSite);
 })();

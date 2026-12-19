@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>수료증 - 요양보호사 보수교육</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400&display=swap">
 <link rel="stylesheet" href="../assets/site.css?v=2612191033">
 <link rel="stylesheet" href="assets/style.css?v=2612191012">
 </head>
@@ -76,7 +76,7 @@
   <table>
     <tr><th>발급 대상</th><td>교육을 모두 이수하여 수료 처리된 분</td></tr>
     <tr><th>발급번호</th><td>차수별로 가나다순 부여 (예: 제 2027-01-001 호)</td></tr>
-    <tr><th>받는 방법</th><td><span data-site="certHow"></span></td></tr>
+    <tr><th>받는 방법</th><td>위 조회에서 <b>이수증 보기 · 인쇄</b>를 누르면 A4로 바로 인쇄하거나 PDF로 저장할 수 있습니다. 인쇄할 소속은 직접 바꿀 수 있습니다(교육원 기록은 바뀌지 않음). <span data-site="certHow"></span></td></tr>
     <tr><th>단체 신청</th><td>담당자 메일을 등록하면 수료 후 이수증 PDF를 메일로 보내 드립니다. 위 [단체 이수증 발급]에서 직접 받을 수도 있습니다.</td></tr>
     <tr><th>공단 보고</th><td>수료 후 교육원이 국민건강보험공단에 이수 내역을 보고합니다.</td></tr>
   </table>
@@ -103,7 +103,8 @@ document.addEventListener('DOMContentLoaded', function () {
       body = '<ul class="steps">' +
         '<li class="done"><b>수료</b><span>보수교육을 이수하였습니다.</span></li>' +
         (it.certNo
-          ? '<li class="done"><b>이수증 발급</b><span>발급번호 제 ' + BOSU.esc(it.certNo) + ' 호' + (it.certDate ? ' · 발급일 ' + BOSU.esc(it.certDate) : '') + '</span></li>'
+          ? '<li class="done"><b>이수증 발급</b><span>발급번호 제 ' + BOSU.esc(it.certNo) + ' 호' + (it.certDate ? ' · 발급일 ' + BOSU.esc(it.certDate) : '') + '</span>' +
+            '<button type="button" class="btn line cbtn" data-no="' + BOSU.esc(it.certNo) + '" style="margin-top:8px">이수증 보기 · 인쇄</button><div class="cbox"></div></li>'
           : '<li class="wait"><b>이수증 발급 준비 중</b><span>발급번호가 부여되면 이곳에 표시됩니다.</span></li>') +
         '</ul>';
     } else if (it.status === '취소' || it.status === '환불완료') {
@@ -144,11 +145,25 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (!g.email) act = '<p class="note">등록된 메일이 없습니다. 위 담당자 메일 칸에 주소를 넣고 다시 조회하면 등록됩니다.</p>';
     else act = '<button type="button" class="btn big send" data-g="' + BOSU.esc(g.groupNo) + '">이수증 PDF ' + issued.length + '장 메일로 받기</button>' +
       '<p class="note">' + BOSU.esc(g.email) + ' (등록된 메일)로 보냅니다. 메일 변경은 교육원으로 전화해 주세요.</p>';
+    if (issued.length) act = '<button type="button" class="btn big gprint" data-g="' + BOSU.esc(g.groupNo) + '">이수증 ' + issued.length + '장 바로 인쇄 / PDF 저장</button><div class="cbox"></div>' +
+      '<div style="margin-top:12px">' + act + '</div>';
     return '<section class="card result">' +
       '<div class="r-head"><div><b>' + BOSU.esc(g.courseName) + '</b> ' + BOSU.krDate(g.date) + '</div>' +
       '<div class="note">' + BOSU.esc(g.center) + ' · 단체번호 ' + BOSU.esc(g.groupNo) + '</div></div>' +
       '<div class="gsum"><span>신청 <b>' + g.members.length + '명</b></span><span>수료 <b>' + done.length + '명</b></span><span>이수증 발급 <b>' + issued.length + '명</b></span></div>' +
       '<ul class="mlist">' + rows + '</ul><div style="margin-top:14px">' + act + '</div></section>';
+  }
+  // 같은 기관의 개인 신청·과거 이수자 (단체 명단 밖)
+  function extraCard(list) {
+    if (!list.length) return '';
+    return '<section class="card result">' +
+      '<div class="r-head"><div><b>같은 기관의 개인 신청·이전 이수 내역</b></div>' +
+      '<div class="note">단체 신청 명단에 없지만 기관기호나 센터명이 같은 이수자입니다. 센터명이 같으면 다른 기관도 포함될 수 있으니 확인해 주세요.</div></div>' +
+      '<ul class="mlist">' + list.map(function (m) {
+        return '<li><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag done">' + BOSU.esc(m.source) + '</span></div>' +
+          '<span class="sub">' + BOSU.esc(m.courseName) + ' · ' + BOSU.krDate(m.date) + ' · 제 ' + BOSU.esc(m.certNo) + ' 호</span></li>';
+      }).join('') + '</ul>' +
+      '<div style="margin-top:14px"><button type="button" class="btn big xprint">이 명단 이수증 인쇄 / PDF 저장</button><div class="cbox"></div></div></section>';
   }
   $('gf').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -159,13 +174,38 @@ document.addEventListener('DOMContentLoaded', function () {
     if (msg) { fe.textContent = msg; fe.classList.add('on'); return; }
     var btn = $('gBtn'); btn.disabled = true; btn.textContent = '조회 중...';
     LAST = { orgCode: GORG.value(), managerName: name };
-    BOSU.submit({ action: 'groupLookup', orgCode: LAST.orgCode, managerName: name, email: mail }).then(function (r) {
+    BOSU.submit({ action: 'groupLookup', orgCode: LAST.orgCode, managerName: name, email: mail, withCerts: true }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
       box.innerHTML = !r.groups.length
         ? '<div class="card">조회된 단체 신청 내역이 없습니다.<br><span class="note">기관기호와 담당자 이름을 신청할 때와 똑같이 입력했는지 확인해 주세요.</span></div>'
         : (r.note ? '<div class="box info" style="margin-bottom:12px">' + BOSU.esc(r.note) + '</div>' : '') +
-          '<h2>단체 이수 내역</h2>' + r.groups.map(gCard).join('');
+          '<h2>단체 이수 내역</h2>' + r.groups.map(gCard).join('') + extraCard(r.extra || []);
+      var xb = box.querySelector('button.xprint');
+      if (xb) xb.addEventListener('click', function () {
+        xb.disabled = true; xb.textContent = '불러오는 중...';
+        BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, extra: true }).then(function (x) {
+          if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
+          CERT.panel(xb.nextElementSibling, x.certs, { seal: x.seal, org: x.org });
+          xb.hidden = true;
+        }).catch(function (e) {
+          BOSU.modal('알림', '<p>' + BOSU.esc(e.message) + '</p>', [{ label: '확인', value: true }]);
+          xb.disabled = false; xb.textContent = '이 명단 이수증 인쇄 / PDF 저장';
+        });
+      });
+      box.querySelectorAll('button.gprint').forEach(function (gb) {
+        gb.addEventListener('click', function () {
+          gb.disabled = true; gb.textContent = '불러오는 중...';
+          BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, groupNo: gb.getAttribute('data-g') }).then(function (x) {
+            if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
+            CERT.panel(gb.nextElementSibling, x.certs, { seal: x.seal, org: x.org });
+            gb.hidden = true;
+          }).catch(function (e) {
+            BOSU.modal('알림', '<p>' + BOSU.esc(e.message) + '</p>', [{ label: '확인', value: true }]);
+            gb.disabled = false; gb.textContent = '이수증 바로 인쇄 / PDF 저장';
+          });
+        });
+      });
       box.querySelectorAll('button.send').forEach(function (sb) {
         sb.addEventListener('click', function () {
           sb.disabled = true; var t = sb.textContent; sb.textContent = '이수증을 만들어 보내는 중... (1~2분)';
@@ -193,6 +233,20 @@ document.addEventListener('DOMContentLoaded', function () {
       box.innerHTML = r.items.length
         ? '<h2>' + BOSU.esc(name) + '님의 이수 내역</h2>' + r.items.map(card).join('')
         : '<div class="card">조회된 내역이 없습니다.<br><span class="note">이름과 생년월일을 다시 확인해 주세요. 그래도 없으면 교육원으로 전화해 주세요.</span></div>';
+      box.querySelectorAll('button.cbtn').forEach(function (cb) {
+        cb.addEventListener('click', function () {
+          var holder = cb.nextElementSibling;
+          cb.disabled = true; cb.textContent = '불러오는 중...';
+          BOSU.submit({ action: 'certPrint', name: name, birth: birth, certNo: cb.getAttribute('data-no') }).then(function (x) {
+            if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
+            CERT.panel(holder, [x.cert], { seal: x.seal, org: x.org });
+            cb.hidden = true;
+          }).catch(function (e) {
+            BOSU.modal('알림', '<p>' + BOSU.esc(e.message) + '</p>', [{ label: '확인', value: true }]);
+            cb.disabled = false; cb.textContent = '이수증 보기 · 인쇄';
+          });
+        });
+      });
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }).catch(function (err) {
       fe.textContent = err.message; fe.classList.add('on');
@@ -203,6 +257,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div id="gfoot"></div>
 <script src="assets/config.js?v=2612191012"></script>
 <script src="../assets/site.js?v=2612191012" data-base="../"></script>
-<script src="assets/common.js?v=2612191012"></script>
+<script src="assets/common.js?v=2612191110"></script>
+<script src="assets/cert.js?v=2612191110"></script>
 </body>
 </html>
