@@ -15,7 +15,7 @@
     '.cpage .t{position:absolute;white-space:nowrap;line-height:1}' +
     '.cpage .no{left:32.6mm;top:36.4mm;font-size:15pt}' +
     '.cpage .title{left:0;width:210mm;top:64.3mm;text-align:center;font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;font-weight:900;font-size:20pt;letter-spacing:.72mm;text-indent:.72mm}' +
-    '.cpage .items{left:27.2mm;top:96.2mm;font-size:15pt}' +
+    '.cpage .items{left:27.2mm;top:96.2mm;font-size:15pt;font-weight:700}' +
     '.cpage .row{display:flex;height:9.525mm;align-items:flex-start}' +
     '.cpage .row .n{width:7.2mm}' +
     '.cpage .row .k{display:flex;justify-content:space-between;width:28.6mm}' +
