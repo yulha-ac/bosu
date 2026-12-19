@@ -29,7 +29,7 @@
 
 <form id="gf" class="card" novalidate hidden>
   <h2>단체 이수증 발급</h2>
-  <p class="note" style="margin-top:-4px;margin-bottom:14px">단체 신청한 센터 담당자는 기관기호와 담당자 이름으로 수강생 전체의 이수 여부를 확인하고, 이수증 PDF를 등록된 메일로 받을 수 있습니다.</p>
+  <p class="note" style="margin-top:-4px;margin-bottom:14px">단체 신청한 센터 담당자는 기관기호, 담당자 이름, 담당자 메일로 수강생 전체의 이수 여부를 확인하고, 이수증 PDF를 등록된 메일로 받을 수 있습니다.</p>
   <div class="field">
     <label for="gorgA">장기요양기관기호 <span class="hint">필수</span></label>
     <div data-org="gorg"></div>
@@ -37,6 +37,10 @@
   <div class="field">
     <label for="gname">담당자 이름 <span class="hint">필수</span></label>
     <input type="text" id="gname" autocomplete="name">
+  </div>
+  <div class="field">
+    <label for="gauth">담당자 메일 <span class="hint">필수 · 단체 신청 때 적은 메일 (메일을 적지 않았다면 담당자 연락처)</span></label>
+    <input type="text" id="gauth" autocomplete="email" placeholder="example@naver.com 또는 010-0000-0000">
   </div>
   <div class="err" id="gErr" style="margin-bottom:10px"></div>
   <button class="btn big" type="submit" id="gBtn">조회</button>
@@ -164,13 +168,13 @@ document.addEventListener('DOMContentLoaded', function () {
   $('gf').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var fe = $('gErr'); fe.classList.remove('on');
-    var name = $('gname').value.trim(), mail = '';   // 조회 화면에서는 메일을 받지 않음 (신청할 때만 등록)
+    var name = $('gname').value.trim(), auth = $('gauth').value.trim();
     var msg = GORG.error() || (!name ? '담당자 이름을 입력해 주세요.' : '') ||
-      (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? '메일 주소를 확인해 주세요.' : '');
+      (!auth ? '단체 신청 때 적은 담당자 메일(또는 담당자 연락처)을 입력해 주세요.' : '');
     if (msg) { fe.textContent = msg; fe.classList.add('on'); return; }
     var btn = $('gBtn'); btn.disabled = true; btn.textContent = '조회 중...';
-    LAST = { orgCode: GORG.value(), managerName: name };
-    BOSU.submit({ action: 'groupLookup', orgCode: LAST.orgCode, managerName: name, email: mail, withCerts: true }).then(function (r) {
+    LAST = { orgCode: GORG.value(), managerName: name, auth: auth };
+    BOSU.submit({ action: 'groupLookup', orgCode: LAST.orgCode, managerName: name, auth: auth, withCerts: true }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
       box.innerHTML = !r.groups.length
@@ -180,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var xb = box.querySelector('button.xprint');
       if (xb) xb.addEventListener('click', function () {
         xb.disabled = true; xb.textContent = '불러오는 중...';
-        BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, extra: true }).then(function (x) {
+        BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, auth: LAST.auth, extra: true }).then(function (x) {
           if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
           CERT.panel(xb.nextElementSibling, x.certs, { seal: x.seal, org: x.org });
           xb.style.display = 'none';
@@ -192,7 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
       box.querySelectorAll('button.gprint').forEach(function (gb) {
         gb.addEventListener('click', function () {
           gb.disabled = true; gb.textContent = '불러오는 중...';
-          BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, groupNo: gb.getAttribute('data-g') }).then(function (x) {
+          BOSU.submit({ action: 'groupCertPrint', orgCode: LAST.orgCode, managerName: LAST.managerName, auth: LAST.auth, groupNo: gb.getAttribute('data-g') }).then(function (x) {
             if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
             CERT.panel(gb.nextElementSibling, x.certs, { seal: x.seal, org: x.org });
             gb.style.display = 'none';
@@ -205,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
       box.querySelectorAll('button.send').forEach(function (sb) {
         sb.addEventListener('click', function () {
           sb.disabled = true; var t = sb.textContent; sb.textContent = '이수증을 만들어 보내는 중... (1~2분)';
-          BOSU.submit({ action: 'groupCertMail', orgCode: LAST.orgCode, managerName: LAST.managerName, groupNo: sb.getAttribute('data-g') })
+          BOSU.submit({ action: 'groupCertMail', orgCode: LAST.orgCode, managerName: LAST.managerName, auth: LAST.auth, groupNo: sb.getAttribute('data-g') })
             .then(function (x) { BOSU.modal(x.ok ? '메일 발송 완료' : '알림', '<p>' + BOSU.esc(x.message) + '</p>', [{ label: '확인', value: true }]); })
             .catch(function () { BOSU.modal('알림', '<p>보내지 못했습니다. 잠시 후 다시 시도해 주세요.</p>', [{ label: '확인', value: true }]); })
             .then(function () { sb.disabled = false; sb.textContent = t; });
@@ -262,11 +266,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (b || ++tries > 40) { clearInterval(t); if (b) { b.click(); b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
       }, 300);
     }
-  } else if (go && go.m === 'g' && go.orgCode && go.managerName) {
+  } else if (go && go.m === 'g' && go.orgCode && go.managerName && go.auth) {
     document.querySelector('.seg button[data-m=g]').click();
     var op = go.orgCode.split('-');
     $('gorgA').value = op[0] || ''; $('gorgB').value = op[1] || ''; $('gorgC').value = op[2] || '';
-    $('gname').value = go.managerName;
+    $('gname').value = go.managerName; $('gauth').value = go.auth;
     $('gBtn').click();
   }
 });

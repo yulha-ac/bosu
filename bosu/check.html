@@ -27,7 +27,7 @@
 
 <form id="gf" class="card" novalidate hidden>
   <h2>단체 신청 내역 조회</h2>
-  <p class="note" style="margin-top:-4px;margin-bottom:14px">단체 신청 때 입력한 장기요양기관기호와 담당자 이름으로 조회합니다. 수강생별 신청, 교육비 입금, 변경, 취소 내역이 나옵니다.</p>
+  <p class="note" style="margin-top:-4px;margin-bottom:14px">단체 신청 때 입력한 장기요양기관기호, 담당자 이름, 담당자 메일로 조회합니다. 수강생별 신청, 교육비 입금, 변경, 취소 내역이 나옵니다.</p>
   <div class="field">
     <label for="gorgA">장기요양기관기호 <span class="hint">필수</span></label>
     <div data-org="gorg"></div>
@@ -35,6 +35,10 @@
   <div class="field">
     <label for="gname">담당자 이름 <span class="hint">필수</span></label>
     <input type="text" id="gname" autocomplete="name">
+  </div>
+  <div class="field">
+    <label for="gauth">담당자 메일 <span class="hint">필수 · 단체 신청 때 적은 메일 (메일을 적지 않았다면 담당자 연락처)</span></label>
+    <input type="text" id="gauth" autocomplete="email" placeholder="example@naver.com 또는 010-0000-0000">
   </div>
   <div class="err" id="gErr" style="margin-bottom:10px"></div>
   <button class="btn big" type="submit" id="gBtn">단체 조회</button>
@@ -180,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (!Object.keys(ch).length) return;
           if (ch.birth && BOSU.birthError(ch.birth)) return BOSU.modal('알림', '<p>' + BOSU.esc(BOSU.birthError(ch.birth)) + '</p>', [{ label: '확인', value: true }]);
           b.disabled = true; b.textContent = '저장 중...';
-          BOSU.submit({ action: 'groupUpdate', orgCode: LASTG.orgCode, managerName: LASTG.managerName,
+          BOSU.submit({ action: 'groupUpdate', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth,
             groupNo: li.getAttribute('data-g'), applyNo: b.getAttribute('data-a'), changes: ch }).then(function (x) {
             return BOSU.modal(x.ok ? '수정 완료' : '알림', '<p>' + BOSU.esc(x.message) + '</p>', [{ label: '확인', value: true }]).then(function () {
               if (x.ok) { $('gBtn').click(); }
@@ -196,13 +200,13 @@ document.addEventListener('DOMContentLoaded', function () {
   $('gf').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var fe = $('gErr'); fe.classList.remove('on');
-    var name = $('gname').value.trim(), mail = '';   // 조회 화면에서는 메일을 받지 않음 (신청할 때만 등록)
+    var name = $('gname').value.trim(), auth = $('gauth').value.trim();
     var msg = GORG.error() || (!name ? '담당자 이름을 입력해 주세요.' : '') ||
-      (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? '메일 주소를 확인해 주세요.' : '');
+      (!auth ? '단체 신청 때 적은 담당자 메일(또는 담당자 연락처)을 입력해 주세요.' : '');
     if (msg) { fe.textContent = msg; fe.classList.add('on'); return; }
     var btn = $('gBtn'); btn.disabled = true; btn.textContent = '조회 중...';
-    LASTG = { orgCode: GORG.value(), managerName: name };
-    BOSU.submit({ action: 'groupLookup', orgCode: GORG.value(), managerName: name, email: mail }).then(function (r) {
+    LASTG = { orgCode: GORG.value(), managerName: name, auth: auth };
+    BOSU.submit({ action: 'groupLookup', orgCode: GORG.value(), managerName: name, auth: auth }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
       box.innerHTML = !r.groups.length
@@ -214,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
       bindEdit(box);
       box.querySelectorAll('a.gocertg').forEach(function (a) {
         a.addEventListener('click', function () {
-          try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'g', orgCode: LASTG.orgCode, managerName: LASTG.managerName })); } catch (e) {}
+          try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'g', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth })); } catch (e) {}
         });
       });
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
