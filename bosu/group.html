@@ -58,8 +58,8 @@
       <h2>2. 수강생 명단 <span class="hint" id="countText"></span></h2>
       <details>
         <summary>엑셀에서 한 번에 붙여넣기</summary>
-        <p class="note">엑셀에서 <b>이름, 생년월일(6자리), 휴대폰번호, 요양보호사 자격증번호(예: 2015-1001234), 주민번호 뒷자리</b> 5개 열을 순서대로 복사해 아래에 붙여넣고 '명단에 추가'를 누르세요.</p>
-        <textarea id="paste" placeholder="홍길동	640512	010-0000-0000	자격증번호"></textarea>
+        <p class="note">엑셀에서 <b>이름, 생년월일(6자리), 주민번호 뒷자리, 휴대폰번호, 요양보호사 자격증번호(예: 2015-1001234)</b> 5개 열을 순서대로 복사해 아래에 붙여넣고 '명단에 추가'를 누르세요.</p>
+        <textarea id="paste" placeholder="홍길동	640512	2345678	010-0000-0000	2015-1001234"></textarea>
         <button type="button" class="btn line" id="pasteBtn" style="margin-top:8px">명단에 추가</button>
       </details>
       <div id="members"></div>
@@ -178,8 +178,11 @@
     lines.forEach(function (l) {
       var c = l.split(/\t|,/).map(function (s) { return s.trim(); });
       if (c[0] === '성명' || c[0] === '이름') return; // 머리글 줄 건너뜀
+      // 열 순서: 이름, 생년월일, 주민번호 뒷자리, 휴대폰, 자격증번호
+      // (생년월일 칸에 640512-2345678 처럼 주민번호 전체가 있으면 나눠서 넣고, 나머지 열은 한 칸씩 당김)
       var bm = String(c[1] || '').replace(/\s/g, '').match(/^(\d{6})-?(\d{7})$/);
-      addMember({ name: c[0], birth: bm ? bm[1] : c[1], rrn: bm ? bm[2] : (c[4] || ''), phone: c[2], license: c[3] });
+      if (bm) addMember({ name: c[0], birth: bm[1], rrn: bm[2], phone: c[2], license: c[3] });
+      else addMember({ name: c[0], birth: c[1], rrn: c[2], phone: c[3], license: c[4] });
     });
     $('paste').value = '';
     renumber();
