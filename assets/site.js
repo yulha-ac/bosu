@@ -38,7 +38,7 @@
   if (gnb) {
     gnb.className = 'gnb' + (path.indexOf('/bosu/') >= 0 ? ' still' : '');
     gnb.innerHTML = '<div class="in">' +
-      '<a class="logo" href="' + base + 'index.html"><span class="mk">율</span><b>' + esc(S.name || '율하요양보호사교육원') + '</b></a>' +
+      '<a class="logo" href="' + base + 'index.html"><img class="mk" src="' + base + 'apple-touch-icon.png" alt=""><b>' + esc(S.name || '율하요양보호사교육원') + '</b></a>' +
       '<button type="button" class="menu" aria-expanded="false" aria-controls="gnbNav">메뉴</button>' +
       '<nav id="gnbNav" aria-label="교육원 메뉴">' + MENU.map(function (m) {
         var cls = [isOn(m[1]) ? 'on' : '', m[2] ? 'hl' : ''].filter(Boolean).join(' ');
