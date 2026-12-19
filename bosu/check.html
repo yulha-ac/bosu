@@ -93,15 +93,16 @@ document.addEventListener('DOMContentLoaded', function () {
       if (it.status === '수료') steps += stepHtml('done', '교육 수료', it.certNo ? '이수증 제 ' + BOSU.esc(it.certNo) + ' 호' +
         '<br><a href="certificate.html" class="btn line gocert" data-no="' + BOSU.esc(it.certNo) + '" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;margin-top:8px">이수증 발급</a>' : '');
     } else {
-      var payer = it.type === '단체' ? '센터명' : BOSU.esc(name + birth.slice(2));
       steps += stepHtml('wait', '교육비 납부 대기',
-        BOSU.esc(S.bank) + ' ' + BOSU.esc(S.account) + ' (예금주 ' + BOSU.esc(S.accountHolder) + ')<br>' +
-        '교육비 ' + BOSU.esc(S.fee) + '원 · 입금자명 ' + payer);
+        BOSU.esc(S.bank) + ' ' + BOSU.esc(S.account) + '<br>예금주: ' + BOSU.esc(S.accountHolder) + '<br>' +
+        '교육비 ' + BOSU.esc(S.fee) + '원 · 입금자명: ' + BOSU.esc(name));
     }
     return '<section class="card result' + (cancelled ? ' is-cancel' : '') + '">' +
       '<div class="r-head"><div>' + BOSU.courseTitle(it.courseName, it.date) + '</div>' +
       '<div class="note">' + [BOSU.esc(it.time), BOSU.esc(it.place)].filter(Boolean).join(' · ') + '</div>' +
-      (it.applyNo ? '<div class="note">신청번호 ' + BOSU.esc(it.applyNo) + ' · ' + BOSU.esc(it.type) + ' 신청</div>' : '') + '</div>' +
+      (it.applyNo ? '<div class="note">신청번호 ' + BOSU.esc(it.applyNo) + ' · ' + BOSU.esc(it.type) + ' 신청</div>' : '') +
+      '<div class="note">' + [name, birth ? '생년월일 ' + birth : '', it.phone ? '휴대폰 ' + it.phone : '', it.license ? '자격증 ' + it.license : '', it.center ? '소속 ' + it.center : '']
+        .filter(Boolean).map(BOSU.esc).join(' · ') + '</div></div>' +
       '<ul class="steps">' + steps + '</ul>' +
       (it.change ? '<p class="note chg" style="color:#8f4317">변경 내역: ' + BOSU.esc(it.change) + '</p>' : '') + '</section>';
   }
@@ -256,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <div id="gfoot"></div>
-<script src="assets/config.js?v=2612191012"></script>
+<script src="assets/config.js?v=2612191150"></script>
 <script src="../assets/site.js?v=2612191012" data-base="../"></script>
 <script src="assets/common.js?v=2612191142"></script>
 </body>
