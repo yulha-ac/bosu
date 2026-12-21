@@ -179,6 +179,10 @@ document.addEventListener('DOMContentLoaded', function () {
     BOSU.submit({ action: 'groupLookup', orgCode: LAST.orgCode, managerName: name, auth: auth, withCerts: true }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
+      if (!r.groups.length) {   // 단체 신청 이력이 없으면 기관 등록 후 조회
+        GCERT.orgFlow(box, LAST).then(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        return;
+      }
       box.innerHTML = !r.groups.length
         ? '<div class="card">조회된 단체 신청 내역이 없습니다.<br><span class="note">기관기호와 담당자 이름을 신청할 때와 똑같이 입력했는지 확인해 주세요.</span></div>'
         : (r.note ? '<div class="box info" style="margin-bottom:12px">' + BOSU.esc(r.note) + '</div>' : '') +
@@ -233,6 +237,10 @@ document.addEventListener('DOMContentLoaded', function () {
     BOSU.submit({ action: 'lookup', name: name, birth: birth }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
+      if (!r.groups.length) {   // 단체 신청 이력이 없으면 기관 등록 후 조회
+        GCERT.orgFlow(box, LAST).then(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        return;
+      }
       box.innerHTML = r.items.length
         ? '<h2>' + BOSU.esc(name) + '님의 이수 내역</h2>' + r.items.map(card).join('')
         : '<div class="card">조회된 내역이 없습니다.<br><span class="note">이름과 생년월일을 다시 확인해 주세요. 그래도 없으면 교육원으로 전화해 주세요.</span></div>';
@@ -284,6 +292,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="../assets/site.js?v=2612191225" data-base="../"></script>
 <script src="assets/common.js?v=2612191142"></script>
 <script src="assets/cert.js?v=2612211540"></script>
-<script src="assets/gcert.js?v=2612211410"></script>
+<script src="assets/gcert.js?v=2612211600"></script>
 </body>
 </html>
