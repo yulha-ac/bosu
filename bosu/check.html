@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (info) lines.push(info);
     if (m.editable) lines.push('<button type="button" class="btn line medit" style="height:34px;padding:0 12px;margin-top:4px" data-a="' + BOSU.esc(m.applyNo) + '">정보 수정</button>');
     return '<li data-g="' + BOSU.esc(gno) + '"><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag ' + cls + '">' + BOSU.esc(BOSU.statusLabel(st)) + '</span></div>' +
-      lines.map(function (l) { return '<span class="sub">' + l + '</span>'; }).join('') + '</li>';
+      lines.map(function (l) { return '<span class="sub">' + l + '</span>'; }).join('') + (m.certNo ? GCERT.button(m.certNo, 'g:' + gno) : '') + '</li>';
   }
   function groupCard(g) {
     var c = { all: g.members.length, paid: 0, cancel: 0, change: 0 };
@@ -168,10 +168,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var cls = m.status === '수료' ? 'done' : (m.status === '취소' || m.status === '환불완료') ? 'cancel' : (m.status === '입금확인' || m.status === '확정') ? 'paid' : '';
         var sub = [BOSU.courseText(m.courseName, m.date), m.source, m.affil, m.certNo ? '이수증 제 ' + m.certNo + ' 호' : ''].filter(Boolean).join(' · ');
         return '<li><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag ' + cls + '">' + BOSU.esc(BOSU.statusLabel(m.status)) + '</span></div>' +
-          '<span class="sub">' + BOSU.esc(sub) + '</span></li>';
-      }).join('') + '</ul>' +
-      (list.some(function (m) { return m.certNo; }) ? '<a href="certificate.html?m=g" class="btn big gocertg" style="margin-top:14px;display:flex;align-items:center;justify-content:center">이수증 발급 화면으로</a>' : '') +
-      '</section>';
+          '<span class="sub">' + BOSU.esc(sub) + '</span>' + (m.certNo ? GCERT.button(m.certNo, 'x') : '') + '</li>';
+      }).join('') + '</ul></section>';
   }
   // ----- 단체 담당자: 수강생 정보 수정 (교육 전, 수료·취소 전만) -----
   var LASTG = null;
@@ -232,6 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
       MEMBERS = {};
       r.groups.forEach(function (g) { g.members.forEach(function (m) { MEMBERS[m.applyNo] = m; }); });
       bindEdit(box);
+      GCERT.bind(box, function () { return LASTG; });   // 한 명씩 이수증 출력
       box.querySelectorAll('a.gocertg').forEach(function (a) {
         a.addEventListener('click', function () {
           try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'g', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth })); } catch (e) {}
@@ -244,6 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
         BOSU.submit({ action: 'groupHistory', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth }).then(function (x) {
           if (!x || !x.ok) return;
           hb.innerHTML = historyCard(x.history || []);
+          GCERT.bind(hb, function () { return LASTG; });
           hb.querySelectorAll('a.gocertg').forEach(function (a) {
             a.addEventListener('click', function () {
               try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'g', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth })); } catch (e) {}
@@ -289,5 +289,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="assets/config.js?v=2612191222"></script>
 <script src="../assets/site.js?v=2612191225" data-base="../"></script>
 <script src="assets/common.js?v=2612191142"></script>
+<script src="assets/cert.js?v=2612191345"></script>
+<script src="assets/gcert.js?v=2612211410"></script>
 </body>
 </html>

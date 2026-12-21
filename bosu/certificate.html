@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
       else if (m.status === '취소' || m.status === '환불완료') { tag = '수강 취소'; cls = 'cancel'; }
       else tag = '수료 전';
       return '<li><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag ' + cls + '">' + tag + '</span></div>' +
-        (m.certNo ? '<span class="sub">제 ' + BOSU.esc(m.certNo) + ' 호' + (m.mailedAt ? ' · ' + BOSU.esc(m.mailedAt) + ' 메일 발송' : '') + '</span>' : '') + '</li>';
+        (m.certNo ? '<span class="sub">제 ' + BOSU.esc(m.certNo) + ' 호' + (m.mailedAt ? ' · ' + BOSU.esc(m.mailedAt) + ' 메일 발송' : '') + '</span>' + GCERT.button(m.certNo, 'g:' + g.groupNo) : '') + '</li>';
     }).join('');
     var act;
     if (!issued.length) act = '<p class="note">아직 발급된 이수증이 없습니다. 교육 후 수료 처리와 발급번호 부여가 끝나면 받을 수 있습니다.</p>';
@@ -162,9 +162,9 @@ document.addEventListener('DOMContentLoaded', function () {
       '<div class="note">단체 신청 명단에 없지만 기관기호나 센터명이 같은 이수자입니다. 센터명이 같으면 다른 기관도 포함될 수 있으니 확인해 주세요.</div></div>' +
       '<ul class="mlist">' + list.map(function (m) {
         return '<li><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag done">' + BOSU.esc(m.source) + '</span></div>' +
-          '<span class="sub">' + BOSU.esc(BOSU.courseText(m.courseName, m.date)) + ' · 제 ' + BOSU.esc(m.certNo) + ' 호</span></li>';
-      }).join('') + '</ul>' +
-      '<div style="margin-top:14px"><button type="button" class="btn big xprint">이 명단 이수증 인쇄 / PDF 저장</button><div class="cbox"></div></div></section>';
+          '<span class="sub">' + BOSU.esc(BOSU.courseText(m.courseName, m.date)) + ' · 제 ' + BOSU.esc(m.certNo) + ' 호' + (m.affil ? ' · ' + BOSU.esc(m.affil) : '') + '</span>' +
+          GCERT.button(m.certNo, 'x') + '</li>';
+      }).join('') + '</ul></section>';
   }
   $('gf').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -182,6 +182,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ? '<div class="card">조회된 단체 신청 내역이 없습니다.<br><span class="note">기관기호와 담당자 이름을 신청할 때와 똑같이 입력했는지 확인해 주세요.</span></div>'
         : (r.note ? '<div class="box info" style="margin-bottom:12px">' + BOSU.esc(r.note) + '</div>' : '') +
           '<h2>단체 이수 내역</h2>' + r.groups.map(gCard).join('') + extraCard(r.extra || []);
+      GCERT.bind(box, function () { return LAST; });   // 한 명씩 이수증 출력
       var xb = box.querySelector('button.xprint');
       if (xb) xb.addEventListener('click', function () {
         xb.disabled = true; xb.textContent = '불러오는 중...';
@@ -281,5 +282,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="../assets/site.js?v=2612191225" data-base="../"></script>
 <script src="assets/common.js?v=2612191142"></script>
 <script src="assets/cert.js?v=2612191345"></script>
+<script src="assets/gcert.js?v=2612211410"></script>
 </body>
 </html>
