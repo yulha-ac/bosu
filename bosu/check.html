@@ -158,6 +158,21 @@ document.addEventListener('DOMContentLoaded', function () {
       (g.members.some(function (m) { return m.certNo; }) ? '<a href="certificate.html?m=g" class="btn big gocertg" style="margin-top:14px;display:flex;align-items:center;justify-content:center">단체 이수증 발급</a>' : '') +
       '</section>';
   }
+  // 같은 기관의 과거 신청·이수 이력 (개인 신청, 다른 단체 신청, 과거 명부)
+  function historyCard(list) {
+    if (!list.length) return '';
+    return '<section class="card result">' +
+      '<div class="r-head"><div><b>같은 기관의 과거 신청·이수 이력 (' + list.length + '건)</b></div>' +
+      '<div class="note">위 단체 명단 밖에서, 신청할 때 적은 소속(센터명)이나 기관기호가 같은 내역입니다. 이름이 같은 다른 기관이 섞일 수 있으니 확인해 주세요.</div></div>' +
+      '<ul class="mlist">' + list.map(function (m) {
+        var cls = m.status === '수료' ? 'done' : (m.status === '취소' || m.status === '환불완료') ? 'cancel' : (m.status === '입금확인' || m.status === '확정') ? 'paid' : '';
+        var sub = [BOSU.courseText(m.courseName, m.date), m.source, m.affil, m.certNo ? '이수증 제 ' + m.certNo + ' 호' : ''].filter(Boolean).join(' · ');
+        return '<li><div class="mtop"><b>' + BOSU.esc(m.name) + '</b><span class="tag ' + cls + '">' + BOSU.esc(BOSU.statusLabel(m.status)) + '</span></div>' +
+          '<span class="sub">' + BOSU.esc(sub) + '</span></li>';
+      }).join('') + '</ul>' +
+      (list.some(function (m) { return m.certNo; }) ? '<a href="certificate.html?m=g" class="btn big gocertg" style="margin-top:14px;display:flex;align-items:center;justify-content:center">이수증 발급 화면으로</a>' : '') +
+      '</section>';
+  }
   // ----- 단체 담당자: 수강생 정보 수정 (교육 전, 수료·취소 전만) -----
   var LASTG = null;
   var MEMBERS = {};   // 신청번호 -> 수강생 (수정 창에 현재 값 채움)
@@ -223,6 +238,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       });
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // 같은 기관의 과거 이력은 따로 불러와 아래에 붙임 (실패해도 단체 명단은 그대로)
+      if (r.groups.length) {
+        var hb = document.createElement('div'); box.appendChild(hb);
+        BOSU.submit({ action: 'groupHistory', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth }).then(function (x) {
+          if (!x || !x.ok) return;
+          hb.innerHTML = historyCard(x.history || []);
+          hb.querySelectorAll('a.gocertg').forEach(function (a) {
+            a.addEventListener('click', function () {
+              try { sessionStorage.setItem('bosuGo', JSON.stringify({ m: 'g', orgCode: LASTG.orgCode, managerName: LASTG.managerName, auth: LASTG.auth })); } catch (e) {}
+            });
+          });
+        }).catch(function () {});
+      }
     }).catch(function (err) { fe.textContent = err.message; fe.classList.add('on'); })
       .then(function () { btn.disabled = false; btn.textContent = '단체 조회'; });
   });
