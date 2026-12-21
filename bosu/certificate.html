@@ -175,6 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (msg) { fe.textContent = msg; fe.classList.add('on'); return; }
     var btn = $('gBtn'); btn.disabled = true; btn.textContent = '조회 중...';
     LAST = { orgCode: GORG.value(), managerName: name, auth: auth };
+    window.CERT_CTX = { via: '단체 조회(수료증 탭)', orgCode: LAST.orgCode, managerName: name };
     BOSU.submit({ action: 'groupLookup', orgCode: LAST.orgCode, managerName: name, auth: auth, withCerts: true }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
@@ -239,6 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
         cb.addEventListener('click', function () {
           var holder = cb.nextElementSibling;
           cb.disabled = true; cb.textContent = '불러오는 중...';
+          window.CERT_CTX = { via: '개인 이수 확인(수료증 탭)' };
           BOSU.submit({ action: 'certPrint', name: name, birth: birth, certNo: cb.getAttribute('data-no') }).then(function (x) {
             if (!x.ok) throw new Error(x.message || '불러오지 못했습니다.');
             CERT.panel(holder, [x.cert], { seal: x.seal, org: x.org });
@@ -281,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="assets/config.js?v=2612191222"></script>
 <script src="../assets/site.js?v=2612191225" data-base="../"></script>
 <script src="assets/common.js?v=2612191142"></script>
-<script src="assets/cert.js?v=2612191345"></script>
+<script src="assets/cert.js?v=2612211540"></script>
 <script src="assets/gcert.js?v=2612211410"></script>
 </body>
 </html>

@@ -182,6 +182,7 @@
     });
     var pr = box.querySelector('.pr');
     pr.addEventListener('click', function () {
+      logIssue(certs, mobile ? 'PDF 저장(휴대폰)' : '인쇄·PDF(PC)');   // 누를 때마다 발급 1건으로 기록
       if (!mobile) { print(certs, img); return; }
       // 휴대폰: PDF 파일을 만들어 바로 저장
       var label = pr.textContent;
@@ -192,6 +193,21 @@
     });
     window.addEventListener('resize', draw);
     draw();
+  }
+
+  /**
+   * 발급 이력 기록: 홈페이지(BOSU)에서만 서버로 보냄 (관리자 화면에서는 보내지 않음)
+   * 어느 화면에서 눌렀는지는 각 화면이 window.CERT_CTX 에 적어 둠
+   */
+  function logIssue(certs, method) {
+    try {
+      if (!window.BOSU || !BOSU.submit) return;
+      var ctx = window.CERT_CTX || {};
+      BOSU.submit({
+        action: 'certLog', method: method, via: ctx.via || '', orgCode: ctx.orgCode || '', managerName: ctx.managerName || '',
+        items: certs.map(function (c) { return { certNo: c.certNo, name: c.name, birth: c.birth, affil: c.affil }; })
+      }).catch(function () {});
+    } catch (e) { /* 기록 실패해도 인쇄는 그대로 */ }
   }
 
   // 인쇄용 영역에 모든 장을 넣고, 이미지가 다 불러와진 뒤 인쇄 창을 엶

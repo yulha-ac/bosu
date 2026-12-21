@@ -220,6 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (msg) { fe.textContent = msg; fe.classList.add('on'); return; }
     var btn = $('gBtn'); btn.disabled = true; btn.textContent = '조회 중...';
     LASTG = { orgCode: GORG.value(), managerName: name, auth: auth };
+    window.CERT_CTX = { via: '단체 조회(신청확인 탭)', orgCode: LASTG.orgCode, managerName: name };
     BOSU.submit({ action: 'groupLookup', orgCode: GORG.value(), managerName: name, auth: auth }).then(function (r) {
       if (!r.ok) throw new Error(r.message || '조회하지 못했습니다.');
       var box = $('result');
@@ -289,7 +290,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="assets/config.js?v=2612191222"></script>
 <script src="../assets/site.js?v=2612191225" data-base="../"></script>
 <script src="assets/common.js?v=2612191142"></script>
-<script src="assets/cert.js?v=2612191345"></script>
+<script src="assets/cert.js?v=2612211540"></script>
 <script src="assets/gcert.js?v=2612211410"></script>
 </body>
 </html>
