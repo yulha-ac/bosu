@@ -95,7 +95,7 @@
 
 <script src="assets/config.js?v=2612191222"></script>
 <script src="../assets/site.js?v=2612191225" data-base="../"></script>
-<script src="assets/common.js?v=2612191142"></script>
+<script src="assets/common.js?v=2612221145"></script>
 <script>
 (function () {
   var openedAt = Date.now();
@@ -212,7 +212,7 @@
     else if (!$('agreeCollect').checked) msg = '필수 동의 항목에 체크해 주세요.';
     if (msg) {
       fe.textContent = msg; fe.classList.add('on');
-      // 뒷자리가 10으로 시작하지 않는 경우 등은 경고창으로 한 번 더 알림
+      // 뒷자리가 10·30으로 시작하지 않는 경우 등은 경고창으로 한 번 더 알림
       if (lc.level === 'error' && $('licYear').value && $('licNo').value) {
         BOSU.modal('자격증 번호를 다시 확인해 주세요', BOSU.esc(lc.msg), [{ label: '다시 입력', value: 1 }])
           .then(function () { $('licNo').focus(); $('licNo').select(); });
@@ -221,9 +221,9 @@
     }
 
     var licStr = $('licYear').value + '-' + $('licNo').value;
-    // 10 다음이 0이 아닌 경우(101~109로 시작) 맞는지 확인
+    // 10·30 다음이 0이 아닌 경우(101~109, 301~309로 시작) 맞는지 확인
     if (lc.level === 'confirm' && licConfirmed !== licStr) {
-      BOSU.modal('자격증번호 확인', '<div>입력하신 자격증번호가 맞습니까?</div><div class="lic-show">' + BOSU.esc(licStr) + '</div><div class="note">대부분의 번호는 뒷자리가 100으로 시작합니다.</div>',
+      BOSU.modal('자격증번호 확인', '<div>입력하신 자격증번호가 맞습니까?</div><div class="lic-show">' + BOSU.esc(licStr) + '</div><div class="note">대부분의 번호는 뒷자리가 100 또는 300으로 시작합니다.</div>',
         [{ label: '재입력', value: 'retry', line: true }, { label: '확인', value: 'ok' }])
         .then(function (v) {
           if (v === 'ok') { licConfirmed = licStr; $('f').requestSubmit ? $('f').requestSubmit() : $('sendBtn').click(); }

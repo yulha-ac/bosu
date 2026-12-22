@@ -163,8 +163,8 @@
       return { level: 'error', msg: '자격증번호 앞자리(발급연도)는 ' + min + '~' + max + ' 사이의 4자리로 입력해 주세요.' };
     }
     if (n.length !== 7) return { level: 'error', msg: '자격증번호 뒷자리는 숫자 7자리로 입력해 주세요.' };
-    if (n.slice(0, 2) !== '10') {
-      return { level: 'error', msg: '자격증번호 뒷자리는 10으로 시작합니다. 자격증 번호를 다시 확인해 주세요.' };
+    if (n.slice(0, 2) !== '10' && n.slice(0, 2) !== '30') {   // 뒷자리는 10 또는 30으로 시작
+      return { level: 'error', msg: '자격증번호 뒷자리는 10 또는 30으로 시작합니다. 자격증 번호를 다시 확인해 주세요.' };
     }
     if (n.charAt(2) !== '0') {
       return { level: 'confirm', msg: '자격증번호 ' + y + '-' + n + ' 가 맞습니까?' };
