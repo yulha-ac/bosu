@@ -139,6 +139,7 @@
     if (b.length !== 6) return '생년월일은 숫자 6자리(YYMMDD)로 입력해 주세요. 예: 640512';
     var yy = +b.slice(0, 2), mm = +b.slice(2, 4), dd = +b.slice(4, 6);
     if (mm < 1 || mm > 12) return '월(3~4번째 자리)은 01~12 사이로 입력해 주세요. 입력하신 값: ' + b.slice(2, 4);
+    if (dd < 1 || dd > 31) return '일(5~6번째 자리)은 01~31 사이로 입력해 주세요. 입력하신 값: ' + b.slice(4, 6);
     var now = new Date(Date.now() + 9 * 3600 * 1000); // 한국 시간
     var curY = now.getUTCFullYear();
     var year = yy > curY % 100 ? 1900 + yy : 2000 + yy; // 올해 뒷자리보다 크면 1900년대
